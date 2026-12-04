@@ -43,7 +43,17 @@ steps:
       - 'deployment/order-service'
       - 'order-service=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/order-service:$SHORT_SHA'
       - '--namespace=cloud-order'
-
+  # Verify rollout
+  - name: 'gcr.io/cloud-builders/kubectl'
+    env:
+      - 'CLOUDSDK_COMPUTE_REGION=${_REGION}'
+      - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
+    args:
+      - 'rollout'
+      - 'status'
+      - 'deployment/order-service'
+      - '--namespace=cloud-order'
+      - '--timeout=180s'
 substitutions:
   _REGION: 'asia-south1'
   _REPOSITORY: 'cloud-order-repo'
