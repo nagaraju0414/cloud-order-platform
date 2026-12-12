@@ -49,7 +49,7 @@ jobs:
       - name: SonarQube Cloud Analysis
         uses: SonarSource/sonarqube-scan-action@v8.5.1
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: 42ff93c6056328fc5fc7f24ae1fca9005a260dc8
         with:
           args: >
             -Dsonar.organization=nagaraju0414
