@@ -1,5 +1,5 @@
 
-name: Docker Image CI
+name: Cloud Order Platform CI
 
 on:
   push:
