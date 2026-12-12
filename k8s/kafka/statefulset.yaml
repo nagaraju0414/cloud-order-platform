@@ -62,6 +62,8 @@ spec:
 
             - name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS
               value: "0"
+            - name: KAFKA_LOG_DIRS
+              value: "/var/lib/kafka/data"
 
           volumeMounts:
             - name: kafka-data
