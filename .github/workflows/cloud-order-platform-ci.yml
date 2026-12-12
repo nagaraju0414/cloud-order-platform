@@ -40,7 +40,11 @@ jobs:
 
       - name: Build Order Service
         run: mvn -f order-service/pom.xml clean package -DskipTests
-
+      - name: Debug Sonar variables
+        run: |
+          echo "Organization present: ${{ vars.SONAR_ORGANIZATION != '' }}"
+          echo "Project key present: ${{ vars.SONAR_PROJECT_KEY != '' }}"
+          echo "Token present: ${{ secrets.SONAR_TOKEN != '' }}"
       # SonarQube Cloud Code Quality Analysis
       - name: SonarQube Cloud Analysis
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
