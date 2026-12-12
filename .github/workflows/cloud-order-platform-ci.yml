@@ -41,6 +41,17 @@ jobs:
       - name: Build Order Service
         run: mvn -f order-service/pom.xml clean package -DskipTests
 
+      # SonarQube Cloud Code Quality Analysis
+      - name: SonarQube Cloud Analysis
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+
       - name: Build Docker images
         run: |
           docker build -t api-gateway:latest ./api-gateway
