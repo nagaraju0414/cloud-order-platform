@@ -3,9 +3,9 @@ name: Docker Image CI
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   pull_request:
-    branches: ["main"]
+    branches: [main]
 
 jobs:
   build:
@@ -21,26 +21,30 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Build Gradle services
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14"
+
+      - name: Build API Gateway
+        run: gradle -p api-gateway clean bootJar -x test
+
+      - name: Build Config Server
+        run: gradle -p config-server clean bootJar -x test
+
+      - name: Build Inventory Service
+        run: gradle -p inventory-service clean bootJar -x test
+
+      - name: Build Payment Service
+        run: gradle -p payment-service clean bootJar -x test
+
+      - name: Build Order Service
+        run: mvn -f order-service/pom.xml clean package -DskipTests
+
+      - name: Build Docker images
         run: |
-          chmod +x ./gradlew
-          ./gradlew :api-gateway:build \
-                    :config-server:build \
-                    :inventory-service:build \
-                    -x test
-
-      - name: Build order service
-        working-directory: order-service
-        run: mvn clean package -DskipTests
-
-      - name: Build API Gateway image
-        run: docker build -t api-gateway:latest ./api-gateway
-
-      - name: Build Config Server image
-        run: docker build -t config-server:latest ./config-server
-
-      - name: Build Inventory Service image
-        run: docker build -t inventory-service:latest ./inventory-service
-
-      - name: Build Order Service image
-        run: docker build -t order-service:latest ./order-service
+          docker build -t api-gateway:latest ./api-gateway
+          docker build -t config-server:latest ./config-server
+          docker build -t inventory-service:latest ./inventory-service
+          docker build -t payment-service:latest ./payment-service
+          docker build -t order-service:latest ./order-service
