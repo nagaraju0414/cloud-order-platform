@@ -47,14 +47,13 @@ jobs:
           echo "Token present: ${{ secrets.SONAR_TOKEN != '' }}"
       # SonarQube Cloud Code Quality Analysis
       - name: SonarQube Cloud Analysis
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: SonarSource/sonarqube-scan-action@v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
-            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=nagaraju0414
+            -Dsonar.projectKey=nagaraju0414
 
       - name: Build Docker images
         run: |
