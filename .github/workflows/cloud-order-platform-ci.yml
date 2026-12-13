@@ -12,49 +12,44 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout source
       - name: Checkout source
         uses: actions/checkout@v4
 
+      # 2. Setup Java 17
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
+      # 3. Setup Gradle 8.14
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14"
 
+      # 4. Build API Gateway
       - name: Build API Gateway
         run: gradle -p api-gateway clean bootJar -x test
 
+      # 5. Build Config Server
       - name: Build Config Server
         run: gradle -p config-server clean bootJar -x test
 
+      # 6. Build Inventory Service
       - name: Build Inventory Service
         run: gradle -p inventory-service clean bootJar -x test
 
+      # 7. Build Payment Service
       - name: Build Payment Service
         run: gradle -p payment-service clean bootJar -x test
 
+      # 8. Build Order Service
       - name: Build Order Service
-        run:  gradle -p order-service clean bootJar -x test
-      - name: Debug Sonar variables
-        run: |
-          echo "Organization present: ${{ vars.SONAR_ORGANIZATION != '' }}"
-          echo "Project key present: ${{ vars.SONAR_PROJECT_KEY != '' }}"
-          echo "Token present: ${{ secrets.SONAR_TOKEN != '' }}"
-      # SonarQube Cloud Code Quality Analysis
-      # - name: SonarQube Cloud Analysis
-      #  uses: SonarSource/sonarqube-scan-action@v8.5.1
-      #  env:
-        #     SONAR_TOKEN: 42ff93c6056328fc5fc7f24ae1fca9005a260dc8
-          #    with:
-          #    args: >
-          #     -Dsonar.organization=nagaraju0414
-      #     -Dsonar.projectKey=nagaraju0414
+        run: gradle -p order-service clean bootJar -x test
 
+      # 9. Build Docker images
       - name: Build Docker images
         run: |
           docker build -t api-gateway:latest ./api-gateway
