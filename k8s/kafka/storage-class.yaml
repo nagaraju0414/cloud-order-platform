@@ -8,4 +8,3 @@ volumeBindingMode: WaitForFirstConsumer
 allowVolumeExpansion: true
 parameters:
   type: pd-balanced
-  encrypted: "true"
