@@ -204,7 +204,7 @@ jobs:
         run: ./gradlew --no-daemon clean bootJar
 
       - name: Build Order Service
-        run: mvn -B -f order-service/pom.xml clean package -DskipTests
+        run: bash order-service/gradlew -p order-service clean bootJar -x test
 
       - name: Build Inventory Service
         working-directory: inventory-service
