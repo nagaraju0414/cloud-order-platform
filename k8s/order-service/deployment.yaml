@@ -16,7 +16,7 @@ spec:
       serviceAccountName: order-service
       containers:
         - name: order-service
-          image: asia-south1-docker.pkg.dev/cloud-order-platform/cloud-order-repo/order-service:v1
+          image: asia-south1-docker.pkg.dev/cloud-order-platform-517608/cloud-order-platform/order-service:${IMAGE_TAG}
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
@@ -29,7 +29,7 @@ spec:
               cpu: "500m"
           env:
             - name: SPRING_PROFILES_ACTIVE
-              value: kubernetes
+              value: docker
             - name: SPRING_CONFIG_IMPORT
               value: optional:configserver:http://config-server:8888
           readinessProbe:
@@ -47,3 +47,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: cloud-order-config
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8081
+            periodSeconds: 10
+            failureThreshold: 18

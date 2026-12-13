@@ -15,7 +15,30 @@ spec:
     spec:
       containers:
         - name: config-server
-          image: asia-south1-docker.pkg.dev/cloud-order-platform/cloud-order-repo/config-server:v1
+          image: asia-south1-docker.pkg.dev/cloud-order-platform-517608/cloud-order-platform/config-server:${IMAGE_TAG}
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8888
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8888
+            periodSeconds: 10
+            failureThreshold: 18
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8888
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8888
+            periodSeconds: 20

@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: api-gateway
-          image: asia-south1-docker.pkg.dev/cloud-order-platform/cloud-order-repo/api-gateway:v1
+          image: asia-south1-docker.pkg.dev/cloud-order-platform-517608/cloud-order-platform/api-gateway:${IMAGE_TAG}
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8085
@@ -28,9 +28,25 @@ spec:
               cpu: "500m"
           env:
             - name: SPRING_PROFILES_ACTIVE
-              value: kubernetes
+              value: docker
             - name: SPRING_CONFIG_IMPORT
               value: optional:configserver:http://config-server:8888
           envFrom:
             - configMapRef:
                 name: cloud-order-config
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8085
+            periodSeconds: 10
+            failureThreshold: 18
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8085
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8085
+            periodSeconds: 20

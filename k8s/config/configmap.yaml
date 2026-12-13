@@ -5,10 +5,9 @@ metadata:
   namespace: cloud-order
 data:
   SPRING_PROFILES_ACTIVE: "docker"
-  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  SPRING_CONFIG_IMPORT: "optional:configserver:http://config-server:8888"
+  MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+  GCP_PROJECT_ID: "cloud-order-platform-517608"
   DYNAMODB_ENDPOINT: "http://dynamodb:8000"
   DYNAMODB_REGION: "ap-south-1"
-  DYNAMODB_TABLE_NAME: "inventory"
-  CONFIG_SERVER_URL: "http://config-server:8888"
-  ORDER_SERVICE_URL: "http://order-service:8081"
-  INVENTORY_SERVICE_URL: "http://inventory-service:8082"

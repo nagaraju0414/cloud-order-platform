@@ -5,10 +5,8 @@ metadata:
   name: cloud-order-ingress
   namespace: cloud-order
 
-  annotations:
-    kubernetes.io/ingress.class: "gce"
-
 spec:
+  ingressClassName: gce
   rules:
     - http:
         paths:

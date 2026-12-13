@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: dynamodb
-          image: amazon/dynamodb-local:latest
+          image: amazon/dynamodb-local:3.3.2
           args:
             - "-jar"
             - "DynamoDBLocal.jar"
@@ -23,3 +23,23 @@ spec:
             - "-inMemory"
           ports:
             - containerPort: 8000
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 20
