@@ -1,5 +1,5 @@
 
-name: Cloud Order Platform CI
+name: Cloud Order Platform CI/CD
 
 on:
   push:
@@ -7,53 +7,83 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: asia-south1-docker.pkg.dev
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  REPOSITORY: ${{ vars.GAR_REPOSITORY }}
+
 jobs:
-  build:
+  build-and-push:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout source
       - name: Checkout source
         uses: actions/checkout@v4
 
-      # 2. Setup Java 17
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      # 3. Setup Gradle 8.14
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14"
 
-      # 4. Build API Gateway
       - name: Build API Gateway
         run: gradle -p api-gateway clean bootJar -x test
 
-      # 5. Build Config Server
       - name: Build Config Server
         run: gradle -p config-server clean bootJar -x test
 
-      # 6. Build Inventory Service
       - name: Build Inventory Service
         run: gradle -p inventory-service clean bootJar -x test
 
-      # 7. Build Payment Service
       - name: Build Payment Service
         run: gradle -p payment-service clean bootJar -x test
 
-      # 8. Build Order Service
       - name: Build Order Service
         run: gradle -p order-service clean bootJar -x test
 
-      # 9. Build Docker images
-      - name: Build Docker images
+      # Authenticate only for pushes to main
+      - name: Authenticate to Google Cloud
+        if: github.event_name == 'push'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Google Cloud SDK
+        if: github.event_name == 'push'
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        if: github.event_name == 'push'
+        run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet
+
+      - name: Build and Push Docker Images
+        if: github.event_name == 'push'
+        env:
+          IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build -t api-gateway:latest ./api-gateway
-          docker build -t config-server:latest ./config-server
-          docker build -t inventory-service:latest ./inventory-service
-          docker build -t payment-service:latest ./payment-service
-          docker build -t order-service:latest ./order-service
+          set -e
+
+          for SERVICE in api-gateway config-server inventory-service payment-service order-service
+          do
+            IMAGE="${REGISTRY}/${PROJECT_ID}/${REPOSITORY}/${SERVICE}"
+
+            echo "Building ${SERVICE}"
+            docker build \
+              -t "${IMAGE}:${IMAGE_TAG}" \
+              -t "${IMAGE}:latest" \
+              "./${SERVICE}"
+
+            echo "Pushing ${SERVICE}"
+            docker push "${IMAGE}:${IMAGE_TAG}"
+            docker push "${IMAGE}:latest"
+          done
