@@ -39,7 +39,7 @@ jobs:
         run: gradle -p payment-service clean bootJar -x test
 
       - name: Build Order Service
-        run: mvn -f order-service/pom.xml clean package -DskipTests
+        run:  gradle -p order-service clean bootJar -x test
       - name: Debug Sonar variables
         run: |
           echo "Organization present: ${{ vars.SONAR_ORGANIZATION != '' }}"
